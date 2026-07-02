@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Painel RH — Neur Leder</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1A1A1A;--bg2:#242424;--bg3:#0D0D0D;
+  --text:#F0E6D6;--text2:#B89878;--text3:#7A6050;
+  --border:rgba(200,122,40,0.2);--border2:rgba(200,122,40,0.4);
+  --bronze:#C87A28;--bronze-d:#E0922A;--bronze-l:#2A1A0A;
+  --green:#5A9A6A;--green-l:#0F2A15;
+  --blue:#5A7AA0;--blue-l:#0F1E2A;
+  --amber:#C4843E;--amber-l:#2A1A0A;
+  --red:#A04040;--red-l:#2A0F0F;
+  --r:8px;--rl:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+.page{max-width:720px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.top-nav{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:10px 16px;margin-bottom:1.5rem;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--text)}
+.tab-bar{display:flex;gap:4px;background:var(--bg2);border-radius:var(--rl);padding:4px;margin-bottom:1.5rem;border:0.5px solid var(--border)}
+.tab{flex:1;padding:8px 6px;border:none;background:none;border-radius:var(--r);font-size:13px;cursor:pointer;color:var(--text2);font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:13px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--r);font-size:14px;font-family:inherit;color:var(--text);background:var(--bg2);outline:none;transition:border-color .15s}
+.field input:focus,.field select,.field textarea:focus{border-color:var(--bronze)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.5}
+.field small{font-size:12px;color:var(--text3);margin-top:4px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.grid2{grid-template-columns:1fr}.tab{font-size:11px}}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);cursor:text;min-height:44px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--bronze-l);color:var(--bronze-d);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.tag button{background:none;border:none;cursor:pointer;color:var(--bronze);font-size:15px;line-height:1;padding:0 0 0 2px}
+.tag-inp{border:none;outline:none;font-size:13px;font-family:inherit;color:var(--text);background:transparent;min-width:120px;flex:1}
+.btn{padding:9px 18px;border-radius:var(--r);font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;font-weight:600;transition:all .15s;white-space:nowrap;border:none}
+.btn-primary{background:var(--bronze);color:#0D0D0D}.btn-primary:hover{background:var(--bronze-d)}
+.btn-sec{background:none;border:0.5px solid var(--border2);color:var(--text2)}.btn-sec:hover{background:var(--bg2)}
+.btn-danger{background:none;border:0.5px solid #604040;color:var(--red)}.btn-danger:hover{background:var(--red-l)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--r);font-size:12px;font-weight:500}
+.bg-green{background:var(--green-l);color:var(--green)}
+.bg-blue{background:var(--blue-l);color:var(--blue)}
+.bg-amber{background:var(--amber-l);color:var(--amber)}
+.bg-red{background:var(--red-l);color:var(--red)}
+.bg-purple{background:var(--bronze-l);color:var(--bronze)}
+.bg-gray{background:var(--bg2);color:var(--text2)}
+.vaga-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vaga-card:hover{border-color:var(--bronze)}
+.vaga-card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.vaga-card p{font-size:12px;color:var(--text2)}
+.resp-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:10px}
+.resp-card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.resp-card p{font-size:12px;color:var(--text2);margin-bottom:8px}
+.criteria-table{width:100%;border-collapse:collapse;font-size:13px}
+.criteria-table th{text-align:left;padding:7px 8px;color:var(--text2);font-weight:500;border-bottom:0.5px solid var(--border);font-size:12px}
+.criteria-table td{padding:9px 8px;border-bottom:0.5px solid var(--border);vertical-align:top;color:var(--text);font-size:13px}
+.q-item{display:flex;gap:8px;font-size:13px;padding:9px 12px;background:var(--bg2);border-radius:var(--r);margin-bottom:6px;line-height:1.6}
+.q-num{font-weight:600;color:var(--bronze);flex-shrink:0}
+.list-item{display:flex;gap:8px;font-size:13px;margin-bottom:8px;line-height:1.5;align-items:flex-start}
+.score-row{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.score-big{font-size:52px;font-weight:700;line-height:1}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--bronze);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:2.5rem 1rem}
+.info-box{background:var(--amber-l);border:0.5px solid var(--amber);border-radius:var(--r);padding:10px 14px;font-size:13px;color:var(--amber);margin-bottom:1rem;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3)}
+.empty-state i{font-size:40px;margin-bottom:10px;display:block}
+.perguntas-item{display:flex;gap:6px;margin-bottom:8px;align-items:flex-start}
+.perguntas-item input{flex:1;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--r);font-size:13px;font-family:inherit;color:var(--text);background:var(--bg2);outline:none}
+.sec{display:none}
+.sec.ativo{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-nav">
+    <div class="brand">
+      <img src="logo.png" alt="Neur Leder" style="height:32px"/>
+      Painel RH
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--text3)"><i class="ti ti-shield-check" style="color:var(--green)"></i> Acesso seguro</span>
+      <button class="btn btn-sec btn-sm" onclick="window.location.href='login.html'"><i class="ti ti-logout"></i> Sair</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" id="tab-vagas" onclick="setTab('vagas')"><i class="ti ti-briefcase"></i> Vagas</button>
+    <button class="tab" id="tab-nova" onclick="setTab('nova')"><i class="ti ti-plus"></i> Nova vaga</button>
+    <button class="tab" id="tab-respostas" onclick="setTab('respostas')"><i class="ti ti-inbox"></i> Respostas</button>
+    <button class="tab" id="tab-analise" onclick="setTab('analise')"><i class="ti ti-sparkles"></i> Análise IA</button>
+  </div>
+
+  <div id="sec-vagas" class="sec ativo">
+    <div id="vagas-lista"></div>
+    <button class="btn btn-primary" onclick="setTab('nova')" style="width:100%;justify-content:center"><i class="ti ti-plus"></i> Cadastrar nova vaga</button>
+  </div>
+
+  <div id="sec-nova" class="sec">
+    <div class="card">
+      <div class="card-title" id="form-title"><i class="ti ti-briefcase"></i> Nova vaga</div>
+      <div class="grid2">
+        <div class="field"><label>Nome do cargo *</label><input type="text" id="v-cargo" placeholder="Ex: Operador de Produção"/></div>
+        <div class="field"><label>Área *</label><input type="text" id="v-area" placeholder="Ex: Produção"/></div>
+        <div class="field"><label>Modelo</label><select id="v-modelo"><option>Presencial</option><option>Híbrido</option><option>Remoto</option></select></div>
+        <div class="field"><label>Localidade</label><input type="text" id="v-local" placeholder="Ex: Arujá/SP"/></div>
+      </div>
+      <div class="field"><label>Missão do cargo</label><textarea id="v-missao" placeholder="Objetivo principal da função..."></textarea></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-checklist"></i> Requisitos e competências</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Digite e pressione Enter para adicionar.</p>
+      <div class="field"><label>Requisitos obrigatórios</label><div class="tag-wrap" id="tw-req" onclick="document.getElementById('ti-req').focus()"><input class="tag-inp" id="ti-req" placeholder="Ex: Experiência em produção" onkeydown="addTag(event,'ti-req','tw-req')"/></div></div>
+      <div class="field"><label>Competências técnicas</label><div class="tag-wrap" id="tw-tec" onclick="document.getElementById('ti-tec').focus()"><input class="tag-inp" id="ti-tec" placeholder="Ex: Noções de qualidade" onkeydown="addTag(event,'ti-tec','tw-tec')"/></div></div>
+      <div class="field"><label>Competências comportamentais</label><div class="tag-wrap" id="tw-comp" onclick="document.getElementById('ti-comp').focus()"><input class="tag-inp" id="ti-comp" placeholder="Ex: Baixa dominância" onkeydown="addTag(event,'ti-comp','tw-comp')"/></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-help-circle"></i> Perguntas específicas</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Além das perguntas padrão, adicione perguntas específicas para esta vaga.</p>
+      <div id="perguntas-lista"></div>
+      <button class="btn btn-sec btn-sm" onclick="addPergunta()"><i class="ti ti-plus"></i> Adicionar pergunta</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:.5rem">
+      <button class="btn btn-sec" onclick="cancelarForm()"><i class="ti ti-x"></i> Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="salvarVaga()"><i class="ti ti-device-floppy"></i> Salvar vaga</button>
+    </div>
+  </div>
+
+  <div id="sec-respostas" class="sec">
+    <div class="card" style="padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between">
+      <p style="font-size:13px;color:var(--text2)">Respostas recebidas dos candidatos</p>
+      <button class="btn btn-danger btn-sm" onclick="limparRespostas()"><i class="ti ti-trash"></i> Limpar</button>
+    </div>
+    <div id="respostas-lista"></div>
+  </div>
+
+  <div id="sec-analise" class="sec">
+    <div class="info-box"><i class="ti ti-info-circle" style="font-size:18px;flex-shrink:0;margin-top:1px"></i><span>Insira sua chave de API Anthropic. Obtenha em <strong>console.anthropic.com</strong>. A chave fica apenas no seu navegador.</span></div>
+    <div class="card">
+      <div class="field"><label><i class="ti ti-key"></i> Chave de API Anthropic</label><input type="password" id="api-key" placeholder="sk-ant-..."/></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-sparkles"></i> Analisar candidato</div>
+      <div class="field"><label>Selecione a vaga</label><select id="sel-vaga" onchange="onVagaChange()"><option value="">-- Selecione --</option></select></div>
+      <div id="vaga-preview" style="display:none;background:var(--bg2);border-radius:var(--r);padding:10px 12px;margin-bottom:1rem;font-size:13px;color:var(--text2)"></div>
+      <div class="field">
+        <label>Dados do candidato</label>
+        <div id="rh-upload-area" style="border:2px dashed var(--border2);border-radius:var(--r);padding:1.25rem;text-align:center;cursor:pointer;background:var(--bg2);margin-bottom:8px" onclick="document.getElementById('rh-file-inp').click()" ondragover="rhDragOver(event)" ondragleave="rhDragLeave(event)" ondrop="rhDropFile(event)">
+          <i class="ti ti-file-upload" style="font-size:28px;color:var(--text3);display:block;margin-bottom:6px"></i>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:2px">Arraste o currículo ou <strong style="color:var(--bronze)">clique para selecionar</strong></p>
+          <small style="font-size:12px;color:var(--text3)">PDF · Texto extraído automaticamente</small>
+        </div>
+        <input type="file" id="rh-file-inp" accept=".pdf,application/pdf" style="display:none" onchange="rhHandleFile(event)"/>
+        <div id="rh-file-preview" style="display:none;align-items:center;gap:10px;padding:9px 12px;background:var(--green-l);border:0.5px solid var(--green);border-radius:var(--r);margin-bottom:8px">
+          <i class="ti ti-file-check" style="font-size:18px;color:var(--green)"></i>
+          <span id="rh-file-name" style="font-size:13px;color:var(--green);font-weight:500;flex:1"></span>
+          <div id="rh-extract-status" style="font-size:12px;color:var(--green)"></div>
+          <button onclick="rhRemoveFile()" style="background:none;border:none;cursor:pointer;color:var(--green);font-size:18px">×</button>
+        </div>
+        <div id="rh-extracting" style="display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--bronze-l);border-radius:var(--r);margin-bottom:8px;font-size:13px;color:var(--bronze)">
+          <div style="width:14px;height:14px;border:2px solid rgba(200,122,40,0.2);border-top-color:var(--bronze);border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0"></div>
+          Extraindo texto do currículo...
+        </div>
+        <textarea id="curriculo" style="min-height:160px" placeholder="Cole aqui o currículo, respostas do formulário ou anotações da entrevista..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:0">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="gerarAnalise()"><i class="ti ti-chart-bar"></i> Gerar análise completa</button>
+        <button class="btn btn-sec" onclick="exportarPDF()" title="Exportar último resultado em PDF"><i class="ti ti-file-type-pdf"></i> PDF</button>
+      </div>
+    </div>
+    <div id="a-loading" style="display:none" class="card loading-box"><div class="spinner"></div><p style="font-size:14px;color:var(--text2)">Analisando com IA...</p></div>
+    <div id="a-resultado" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+const VAGAS_KEY = 'recrutamento_vagas_v3';
+const SHEETDB = 'https://sheetdb.io/api/v1/76l7sk1pdqz9g';
+const RESP_KEY  = 'recrutamento_respostas_v3';
+let vagas = [], editingId = null;
+
+// ── TABS ──────────────────────────────────────────────────────────
+function setTab(t) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('ativo'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + t).classList.add('ativo');
+  document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'respostas') renderRespostas();
+}
+
+// ── PERSISTÊNCIA ──────────────────────────────────────────────────
+function saveVagas() { try { localStorage.setItem(VAGAS_KEY, JSON.stringify(vagas)); } catch(e) {} }
+function loadVagas() {
+  try { const d = localStorage.getItem(VAGAS_KEY); if (d) vagas = JSON.parse(d); } catch(e) { vagas = []; }
+  if (!vagas.length) {
+    vagas = [{ id:'1', cargo:'Operador de Produção I', area:'Produção / Manufatura', modelo:'Presencial', local:'Arujá/SP', missao:'Confeccionar volantes em couro de forma manual.', reqObrig:['Experiência em produção','Baixo absenteísmo','Baixo turnover'], compTec:['Noções de qualidade','Trabalho manual'], compComp:['Baixa dominância','Foco e disciplina'], perguntas:['Já trabalhou com couro ou materiais similares?','Como lida com trabalhos repetitivos?'] }];
+    saveVagas();
+  }
+}
+
+// ── TAGS ──────────────────────────────────────────────────────────
+function addTag(e, inpId, wrapId) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  const inp = document.getElementById(inpId);
+  const val = inp.value.trim().replace(/,$/, '');
+  if (!val) return;
+  const wrap = document.getElementById(wrapId);
+  const tag = document.createElement('div');
+  tag.className = 'tag'; tag.dataset.value = val;
+  tag.innerHTML = val + '<button type="button" onclick="this.parentElement.remove()">×</button>';
+  wrap.insertBefore(tag, inp);
+  inp.value = '';
+}
+function getTags(wrapId) { return Array.from(document.querySelectorAll('#' + wrapId + ' .tag')).map(t => t.dataset.value); }
+function setTags(wrapId, inpId, vals) {
+  document.querySelectorAll('#' + wrapId + ' .tag').forEach(t => t.remove());
+  const inp = document.getElementById(inpId);
+  (vals || []).forEach(v => {
+    const t = document.createElement('div'); t.className = 'tag'; t.dataset.value = v;
+    t.innerHTML = v + '<button type="button" onclick="this.parentElement.remove()">×</button>';
+    document.getElementById(wrapId).insertBefore(t, inp);
+  });
+}
+
+// ── PERGUNTAS ─────────────────────────────────────────────────────
+function addPergunta(val) {
+  val = val || '';
+  const lista = document.getElementById('perguntas-lista');
+  const div = document.createElement('div'); div.className = 'perguntas-item';
+  div.innerHTML = '<input type="text" placeholder="Ex: Já trabalhou com couro?" value="' + val.replace(/"/g, '&quot;') + '"/><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()"><i class="ti ti-trash"></i></button>';
+  lista.appendChild(div);
+}
+function getPerguntas() { return Array.from(document.querySelectorAll('#perguntas-lista input')).map(i => i.value.trim()).filter(Boolean); }
+
+// ── SALVAR VAGA ───────────────────────────────────────────────────
+function salvarVaga() {
+  const cargo = document.getElementById('v-cargo').value.trim();
+  const area  = document.getElementById('v-area').value.trim();
+  if (!cargo || !area) { alert('Preencha o cargo e a área.'); return; }
+  const vaga = { id: editingId || Date.now() + '', cargo, area, modelo: document.getElementById('v-modelo').value, local: document.getElementById('v-local').value.trim(), missao: document.getElementById('v-missao').value.trim(), reqObrig: getTags('tw-req'), compTec: getTags('tw-tec'), compComp: getTags('tw-comp'), perguntas: getPerguntas() };
+  if (editingId) vagas = vagas.map(v => v.id === editingId ? vaga : v);
+  else vagas.push(vaga);
+  saveVagas(); editingId = null; limparForm(); renderVagas(); populateSelect(); setTab('vagas');
+  sincVagasSheets();
+}
+function editarVaga(id) {
+  const v = vagas.find(x => x.id === id); if (!v) return;
+  editingId = id;
+  document.getElementById('v-cargo').value  = v.cargo;
+  document.getElementById('v-area').value   = v.area;
+  document.getElementById('v-modelo').value = v.modelo;
+  document.getElementById('v-local').value  = v.local || '';
+  document.getElementById('v-missao').value = v.missao || '';
+  setTags('tw-req','ti-req', v.reqObrig || []);
+  setTags('tw-tec','ti-tec', v.compTec  || []);
+  setTags('tw-comp','ti-comp', v.compComp || []);
+  document.getElementById('perguntas-lista').innerHTML = '';
+  (v.perguntas || []).forEach(p => addPergunta(p));
+  document.getElementById('form-title').innerHTML = '<i class="ti ti-edit"></i> Editar vaga';
+  setTab('nova');
+}
+function excluirVaga(id) {
+  if (!confirm('Excluir esta vaga?')) return;
+  vagas = vagas.filter(v => v.id !== id); saveVagas(); renderVagas(); populateSelect();
+  sincVagasSheets();
+}
+function cancelarForm() { editingId = null; limparForm(); setTab('vagas'); }
+function limparForm() {
+  ['v-cargo','v-area','v-local','v-missao'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('v-modelo').value = 'Presencial';
+  ['tw-req','tw-tec','tw-comp'].forEach(w => document.querySelectorAll('#' + w + ' .tag').forEach(t => t.remove()));
+  document.getElementById('perguntas-lista').innerHTML = '';
+  document.getElementById('form-title').innerHTML = '<i class="ti ti-briefcase"></i> Nova vaga';
+}
+
+// ── RENDER VAGAS ──────────────────────────────────────────────────
+function renderVagas() {
+  const el = document.getElementById('vagas-lista');
+  if (!vagas.length) { el.innerHTML = '<div class="empty-state"><i class="ti ti-briefcase-off"></i><p>Nenhuma vaga cadastrada.</p></div>'; return; }
+  el.innerHTML = vagas.map(function(v) {
+    var reqs = (v.reqObrig||[]).slice(0,3).map(function(r){ return '<span class="badge bg-gray">'+r+'</span>'; }).join('');
+    var pqs  = (v.perguntas||[]).length ? '<span class="badge bg-purple"><i class="ti ti-help-circle"></i> '+(v.perguntas.length)+' perguntas</span>' : '';
+    return '<div class="vaga-card">' +
+      '<div style="flex:1">' +
+        '<h3>'+v.cargo+'</h3>' +
+        '<p>'+v.area+' · '+v.modelo+' · '+(v.local||'—')+'</p>' +
+        '<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">'+reqs+pqs+'</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-shrink:0">' +
+        '<button class="btn btn-sec btn-sm" onclick="usarNaAnalise(&quot;'+v.id+'&quot;)"><i class="ti ti-sparkles"></i></button>' +
+        '<button class="btn btn-sec btn-sm" onclick="editarVaga(&quot;'+v.id+'&quot;)"><i class="ti ti-edit"></i></button>' +
+        '<button class="btn btn-danger btn-sm" onclick="excluirVaga(&quot;'+v.id+'&quot;)"><i class="ti ti-trash"></i></button>' +
+      '</div></div>';
+  }).join('');
+}
+function usarNaAnalise(id) { document.getElementById('sel-vaga').value = id; onVagaChange(); setTab('analise'); }
+
+// ── RESPOSTAS ─────────────────────────────────────────────────────
+var _respostasCache = [];
+
+async function renderRespostas() {
+  const el = document.getElementById('respostas-lista');
+  el.innerHTML = '<div class="empty-state"><i class="ti ti-loader" style="animation:spin 1s linear infinite"></i><p>Carregando respostas...</p></div>';
+  try {
+    const res = await fetch('https://sheetdb.io/api/v1/76l7sk1pdqz9g?sheet=candidatos', { method: 'GET', headers: { 'Accept': 'application/json' }, mode: 'cors' });
+    const data = await res.json();
+    console.log('Respostas recebidas:', data.length, JSON.stringify(data[0]).substring(0,100));
+    _respostasCache = Array.isArray(data) ? data : [];
+  } catch(e) {
+    console.log('Erro ao buscar respostas:', e);
+    _respostasCache = [];
+  }
+  if (!_respostasCache.length) {
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-inbox-off"></i><p>Nenhuma resposta recebida ainda.</p></div>';
+    return;
+  }
+  el.innerHTML = _respostasCache.slice().reverse().map(function(r, i) {
+    var idx = _respostasCache.length - 1 - i;
+    return '<div class="resp-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
+        '<div><h3>'+(r.nome||'Candidato sem nome')+'</h3><p>'+(r.vaga||'—')+' · '+(r.data||'—')+'</p></div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button class="btn btn-primary btn-sm" onclick="analisarResposta('+idx+')"><i class="ti ti-sparkles"></i> Analisar</button>' +
+          '<button class="btn btn-sec btn-sm" onclick="verResposta('+idx+')"><i class="ti ti-eye"></i></button>' +
+        '</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function limparRespostas() {
+  if (!confirm('Apagar todas as respostas locais?')) return;
+  localStorage.removeItem(RESP_KEY);
+  renderRespostas();
+}
+
+function verResposta(idx) {
+  const r = _respostasCache.slice().reverse()[idx];
+  if (!r) return;
+  var texto = Object.entries(r).map(function(e){ return e[0]+': '+e[1]; }).join('\n');
+  alert(texto);
+}
+
+function analisarResposta(idx) {
+  const r = _respostasCache.slice().reverse()[idx];
+  if (!r) return;
+  // Encontrar vaga pelo nome
+  const vagaObj = vagas.find(function(v){ return v.cargo === (r.vaga||'').split(' — ')[0]; });
+  if (vagaObj) { document.getElementById('sel-vaga').value = vagaObj.id; onVagaChange(); }
+  const linhas = [
+    'NOME: ' + (r.nome || '—'),
+    'LOCALIDADE: ' + (r.local || '—') + ' | TELEFONE: ' + (r.telefone || '—') + ' | PRETENSÃO: ' + (r.salario || '—'),
+    '', 'DISPONIBILIDADE: ' + (r.disponibilidade || '—'),
+    '', 'EXPERIÊNCIA:', r.experiencia || '—',
+    '', 'MOTIVAÇÃO:', r.motivacao || '—',
+  ];
+  if (r.disc && r.disc !== 'Não informado') {
+    linhas.push('');
+    linhas.push('========================================');
+    linhas.push('PERFIL DISC DO CANDIDATO (OBRIGATÓRIO ANALISAR):');
+    linhas.push(r.disc);
+    linhas.push('========================================');
+  }
+  if (r.curriculo && r.curriculo !== 'Não enviado') { linhas.push('', 'CURRÍCULO: ' + r.curriculo); }
+  if (r.respostas_especificas) { linhas.push('', 'RESPOSTAS ESPECÍFICAS:', r.respostas_especificas); }
+  document.getElementById('curriculo').value = linhas.join('\n');
+  setTab('analise');
+}
+
+// ── SELECT VAGAS ──────────────────────────────────────────────────
+function populateSelect() {
+  const sel = document.getElementById('sel-vaga'); const cur = sel.value;
+  sel.innerHTML = '<option value="">-- Selecione --</option>';
+  vagas.forEach(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.cargo + (v.local ? ' (' + v.local + ')' : ''); sel.appendChild(o); });
+  if (cur) sel.value = cur;
+}
+function onVagaChange() {
+  const id = document.getElementById('sel-vaga').value;
+  const prev = document.getElementById('vaga-preview');
+  if (!id) { prev.style.display = 'none'; return; }
+  const v = vagas.find(x => x.id === id); if (!v) { prev.style.display = 'none'; return; }
+  prev.innerHTML = '<strong>' + v.cargo + '</strong> · ' + v.modelo + ' · ' + (v.local || '—') + '<br>Requisitos: ' + (v.reqObrig || []).join(', ');
+  prev.style.display = 'block';
+}
+
+// ── UPLOAD PDF ────────────────────────────────────────────────────
+function rhDragOver(e) { e.preventDefault(); document.getElementById('rh-upload-area').style.borderColor = 'var(--bronze)'; }
+function rhDragLeave()  { document.getElementById('rh-upload-area').style.borderColor = ''; }
+function rhDropFile(e)  { e.preventDefault(); rhDragLeave(); const f = e.dataTransfer.files[0]; if (f) rhProcessFile(f); }
+function rhHandleFile(e){ const f = e.target.files[0]; if (f) rhProcessFile(f); }
+function rhProcessFile(f) {
+  if (!f.name.toLowerCase().endsWith('.pdf')) { alert('Use apenas PDF.'); return; }
+  if (f.size > 5 * 1024 * 1024) { alert('Máximo 5MB.'); return; }
+  document.getElementById('rh-upload-area').style.display = 'none';
+  document.getElementById('rh-file-preview').style.display = 'flex';
+  document.getElementById('rh-file-name').textContent = f.name;
+  document.getElementById('rh-extracting').style.display = 'flex';
+  const reader = new FileReader();
+  reader.onload = async (e) => { await rhExtractText(e.target.result.split(',')[1], f.name); };
+  reader.readAsDataURL(f);
+}
+async function rhExtractText(b64, fileName) {
+  try {
+    const binary = atob(b64); const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+    let texto = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      texto += tc.items.map(function(i){ return i.str; }).join(' ') + '\n';
+    }
+    document.getElementById('curriculo').value = texto.replace(/\s{3,}/g, ' ').trim() || '[PDF sem texto extraível]';
+    document.getElementById('rh-extract-status').textContent = '✓ Texto extraído';
+    document.getElementById('rh-extracting').style.display = 'none';
+  } catch(e) {
+    document.getElementById('rh-extracting').style.display = 'none';
+    document.getElementById('rh-extract-status').textContent = 'Erro — cole manualmente';
+  }
+}
+function rhRemoveFile() {
+  document.getElementById('rh-upload-area').style.display = '';
+  document.getElementById('rh-file-preview').style.display = 'none';
+  document.getElementById('rh-file-inp').value = '';
+  document.getElementById('curriculo').value = '';
+}
+
+// ── ANÁLISE IA ────────────────────────────────────────────────────
+async function gerarAnalise() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  if (!apiKey) { alert('Insira sua chave de API Anthropic.'); return; }
+  const vagaId = document.getElementById('sel-vaga').value;
+  if (!vagaId) { alert('Selecione uma vaga.'); return; }
+  const curriculo = document.getElementById('curriculo').value.trim();
+  if (!curriculo) { alert('Cole os dados do candidato.'); return; }
+  const v = vagas.find(x => x.id === vagaId);
+  document.getElementById('a-loading').style.display = 'block';
+  document.getElementById('a-resultado').style.display = 'none';
+
+    const prompt=`Você é especialista em recrutamento e seleção.
+
+VAGA: ${v.cargo}
+Área: ${v.area} | Modelo: ${v.modelo} | Local: ${v.local||'—'}
+Missão: ${v.missao||'Não informada'}
+Requisitos obrigatórios: ${(v.reqObrig||[]).join(', ')||'Não informados'}
+Competências técnicas: ${(v.compTec||[]).join(', ')||'Não informadas'}
+Competências comportamentais: ${(v.compComp||[]).join(', ')||'Não informadas'}
+
+DADOS DO CANDIDATO:
+${curriculo}
+
+IMPORTANTE — DISC: Os dados do candidato podem conter uma seção marcada com "PERFIL DISC DO CANDIDATO". Se encontrar essa seção, você DEVE obrigatoriamente:
+1. Analisar os percentuais D, I, S, C
+2. Identificar o perfil dominante
+3. Avaliar o alinhamento com as competências comportamentais da vaga
+4. Incluir essa análise no campo disc_analise do JSON
+Se não houver dados DISC, coloque "Não informado" no campo disc_analise.
+
+Responda APENAS com JSON válido, sem markdown, sem backticks:
+{"score":75,"classificacao":"Boa aderência","resumo":"Resumo em até 5 linhas.","calculo":"Breve explicação.","disc_analise":"Análise do perfil DISC em 2 linhas (ou 'Não informado' se ausente).","criterios":[{"nome":"Experiência profissional","nivel":"Alta","evidencia":"..."},{"nome":"Formação acadêmica","nivel":"Média","evidencia":"..."},{"nome":"Competências técnicas","nivel":"Baixa","evidencia":"..."},{"nome":"Competências comportamentais","nivel":"Alta","evidencia":"..."},{"nome":"Perfil DISC","nivel":"Alta","evidencia":"..."},{"nome":"Potencial de desenvolvimento","nivel":"Média","evidencia":"..."}],"requisitos":[{"nome":"Requisito","atende":"Sim","evidencia":"..."}],"pontos_fortes":["Ponto 1","Ponto 2","Ponto 3"],"pontos_atencao":["Ponto 1","Ponto 2"],"perguntas":["Pergunta 1?","Pergunta 2?","Pergunta 3?"],"recomendacao":"Avançar para a próxima etapa","justificativa":"Justificativa em até 5 linhas."}
+Requisitos no JSON devem refletir os da vaga. Evidências concisas (máx 15 palavras). Pesos: requisitos 40%, técnicas 25%, experiência 20%, comportamental 10%, diferenciais 5%.
+Recomendacao válidas: "Avançar para a próxima etapa","Avançar com ressalvas","Manter em banco de talentos","Não avançar".`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', { method:'POST', headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}, body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:2500, messages:[{ role:'user', content:prompt }] }) });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(i => i.text || '').join('');
+    let r;
+    try { r = JSON.parse(text.replace(/```json|```/g, '').trim()); }
+    catch(pe) {
+      const m = text.match(/\{[\s\S]*/);
+      if (m) {
+        let p2 = m[0];
+        const op = (p2.match(/\{/g)||[]).length - (p2.match(/\}/g)||[]).length;
+        const oa = (p2.match(/\[/g)||[]).length - (p2.match(/\]/g)||[]).length;
+        if ((p2.match(/"/g)||[]).length % 2 !== 0) p2 += '"';
+        for (let i=0;i<oa;i++) p2 += ']';
+        for (let i=0;i<op;i++) p2 += '}';
+        r = JSON.parse(p2);
+      } else throw new Error('Resposta inválida. Tente novamente.');
+    }
+    renderResultado(r, v.cargo);
+  } catch(e) {
+    document.getElementById('a-loading').style.display = 'none';
+    document.getElementById('a-resultado').innerHTML = '<div class="card" style="border-color:#604040;background:var(--red-l)"><p style="color:var(--red);font-size:13px"><strong>Erro:</strong> ' + e.message + '</p></div>';
+    document.getElementById('a-resultado').style.display = 'block';
+  }
+}
+
+function sc(s)  { return s>=90?'bg-green':s>=75?'bg-blue':s>=60?'bg-amber':'bg-red'; }
+function sn(n)  { return n==='Alta'?'bg-green':n==='Média'?'bg-amber':n==='Baixa'?'bg-red':'bg-purple'; }
+function sa(a)  { return a==='Sim'?'bg-green':a==='Parcialmente'?'bg-amber':'bg-red'; }
+function scol(s){ return s>=90?'var(--green)':s>=75?'var(--blue)':s>=60?'var(--amber)':'var(--red)'; }
+function recInfo(r) {
+  if (r==='Avançar para a próxima etapa') return ['bg-green','ti-circle-check'];
+  if (r==='Avançar com ressalvas')        return ['bg-blue','ti-alert-circle'];
+  if (r==='Manter em banco de talentos')  return ['bg-amber','ti-database'];
+  return ['bg-red','ti-circle-x'];
+}
+function renderResultado(r, cargo) {
+  document.getElementById('a-loading').style.display = 'none';
+  const [rc, ri] = recInfo(r.recomendacao);
+
+  var discHtml = '';
+  if (r.disc_analise && r.disc_analise !== 'Não informado') {
+    discHtml = '<div class="card" style="background:var(--bronze-l);border-color:var(--bronze)"><p class="section-label" style="color:var(--bronze)">Perfil DISC</p><p style="font-size:13px;line-height:1.7"><i class="ti ti-brain"></i> ' + r.disc_analise + '</p></div>';
+  }
+
+  var criteriosHtml = (r.criterios||[]).map(function(c) {
+    return '<tr><td style="font-weight:500">' + c.nome + '</td><td><span class="badge ' + sn(c.nivel) + '">' + c.nivel + '</span></td><td style="color:var(--text2)">' + c.evidencia + '</td></tr>';
+  }).join('');
+
+  var requisitosHtml = (r.requisitos||[]).map(function(req) {
+    return '<tr><td style="font-weight:500">' + req.nome + '</td><td><span class="badge ' + sa(req.atende) + '">' + req.atende + '</span></td><td style="color:var(--text2)">' + req.evidencia + '</td></tr>';
+  }).join('');
+
+  var fortesHtml = (r.pontos_fortes||[]).map(function(p) {
+    return '<div class="list-item"><i class="ti ti-circle-check" style="color:var(--green);font-size:15px;flex-shrink:0;margin-top:1px"></i><span>' + p + '</span></div>';
+  }).join('');
+
+  var atencaoHtml = (r.pontos_atencao||[]).map(function(p) {
+    return '<div class="list-item"><i class="ti ti-alert-triangle" style="color:var(--amber);font-size:15px;flex-shrink:0;margin-top:1px"></i><span>' + p + '</span></div>';
+  }).join('');
+
+  var perguntasHtml = (r.perguntas||[]).map(function(q, i) {
+    return '<div class="q-item"><span class="q-num">' + (i+1) + '.</span><span>' + q + '</span></div>';
+  }).join('');
+
+  document.getElementById('a-resultado').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:8px">' +
+      '<div><p style="font-size:12px;color:var(--text3)">' + cargo + '</p><p style="font-size:18px;font-weight:600">Resultado da análise</p></div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<button class="btn btn-sec btn-sm" onclick="novaAnalise()"><i class="ti ti-refresh"></i> Nova</button>' +
+      '<button class="btn btn-primary btn-sm" onclick="exportarPDF()"><i class="ti ti-file-type-pdf"></i> Exportar PDF</button>' +
+    '</div>' +
+    '</div>' +
+    '<div class="card score-row">' +
+      '<div style="text-align:center;min-width:110px"><div class="score-big" style="color:' + scol(r.score) + '">' + r.score + '%</div><span class="badge ' + sc(r.score) + '" style="margin-top:6px">' + r.classificacao + '</span></div>' +
+      '<div style="flex:1;min-width:180px"><p class="section-label">Resumo executivo</p><p style="font-size:13px;line-height:1.7">' + r.resumo + '</p></div>' +
+    '</div>' +
+    discHtml +
+    '<div class="card"><p class="section-label">Análise por critério</p><table class="criteria-table"><thead><tr><th>Critério</th><th>Avaliação</th><th>Evidência</th></tr></thead><tbody>' + criteriosHtml + '</tbody></table></div>' +
+    '<div class="card"><p class="section-label">Requisitos obrigatórios</p><table class="criteria-table"><thead><tr><th>Requisito</th><th>Atende?</th><th>Evidência</th></tr></thead><tbody>' + requisitosHtml + '</tbody></table></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">' +
+      '<div class="card" style="margin:0"><p class="section-label">Pontos fortes</p>' + fortesHtml + '</div>' +
+      '<div class="card" style="margin:0"><p class="section-label">Pontos de atenção</p>' + atencaoHtml + '</div>' +
+    '</div>' +
+    '<div class="card"><p class="section-label">Perguntas de aprofundamento</p>' + perguntasHtml + '</div>' +
+    '<div class="card">' +
+      '<p class="section-label">Recomendação final</p>' +
+      '<span class="badge ' + rc + '" style="font-size:13px;padding:7px 16px"><i class="ti ' + ri + '"></i> ' + r.recomendacao + '</span>' +
+      '<p style="font-size:13px;color:var(--text2);margin-top:12px;line-height:1.7">' + r.justificativa + '</p>' +
+      '<div style="margin-top:1rem;padding:10px 12px;background:var(--bg2);border-radius:var(--r)"><p style="font-size:12px;color:var(--text2)"><strong style="color:var(--text)">Cálculo:</strong> ' + r.calculo + '</p></div>' +
+    '</div>';
+
+  window._lastResultado = r;
+  window._lastCargo = cargo;
+  document.getElementById('a-resultado').style.display = 'block';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+async function sincVagasSheets() {
+  try {
+    // Apagar vagas antigas na aba vagas
+    await fetch(SHEETDB + '?sheet=vagas', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ allRows: true }) });
+    // Inserir todas as vagas atuais
+    const rows = vagas.map(function(v) {
+      return {
+        id: v.id,
+        cargo: v.cargo,
+        area: v.area,
+        modelo: v.modelo || 'Presencial',
+        local: v.local || '',
+        missao: v.missao || '',
+        reqObrig: (v.reqObrig || []).join(' | '),
+        compTec: (v.compTec || []).join(' | '),
+        compComp: (v.compComp || []).join(' | '),
+        perguntas: (v.perguntas || []).join(' || ')
+      };
+    });
+    if (rows.length > 0) {
+      await fetch(SHEETDB + '?sheet=vagas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: rows }) });
+    }
+    console.log('Vagas sincronizadas com Sheets');
+  } catch(e) {
+    console.warn('Erro ao sincronizar vagas:', e);
+  }
+}
+
+function exportarPDF() {
+  var { jsPDF } = window.jspdf;
+  var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  var r = window._lastResultado;
+  if (!r) { alert('Gere uma análise primeiro.'); return; }
+
+  var cargo = window._lastCargo || '';
+  var pageW = 210, margin = 15, contentW = pageW - margin * 2;
+  var y = margin;
+  var bronze = [200, 122, 40];
+  var dark = [26, 26, 26];
+  var gray = [100, 80, 60];
+  var light = [240, 230, 214];
+
+  function checkPage(h) {
+    if (y + h > 280) { doc.addPage(); y = margin; }
+  }
+
+  function sectionTitle(txt) {
+    checkPage(10);
+    doc.setFillColor(42, 26, 10);
+    doc.roundedRect(margin, y, contentW, 8, 1, 1, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...bronze);
+    doc.text(txt.toUpperCase(), margin + 3, y + 5.5);
+    y += 12;
+  }
+
+  function text(txt, size, color, bold, indent) {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setFontSize(size || 10);
+    doc.setTextColor(...(color || dark));
+    var lines = doc.splitTextToSize(txt, contentW - (indent || 0));
+    checkPage(lines.length * (size || 10) * 0.5 + 2);
+    doc.text(lines, margin + (indent || 0), y);
+    y += lines.length * (size || 10) * 0.45 + 2;
+  }
+
+  function badge(txt, x, yb, color) {
+    doc.setFillColor(...color);
+    doc.roundedRect(x, yb - 4, doc.getTextWidth(txt) + 6, 6, 1, 1, 'F');
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.text(txt, x + 3, yb);
+  }
+
+  function scoreColor(s) { return s>=90?[15,110,86]:s>=75?[24,95,165]:s>=60?[133,79,11]:[160,64,64]; }
+  function nivelColor(n) { return n==='Alta'?[15,110,86]:n==='Média'?[133,79,11]:n==='Baixa'?[160,64,64]:[83,74,183]; }
+  function atendeColor(a) { return a==='Sim'?[15,110,86]:a==='Parcialmente'?[133,79,11]:[160,64,64]; }
+
+  // ── CABEÇALHO ────────────────────────────────────────────────
+  doc.setFillColor(26, 26, 26);
+  doc.rect(0, 0, 210, 35, 'F');
+  doc.setFillColor(...bronze);
+  doc.rect(0, 35, 210, 1, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(...light);
+  doc.text('NEUR LEDER', margin, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(...bronze);
+  doc.text('Relatório de Análise de Candidato', margin, 26);
+  doc.setFontSize(8);
+  doc.setTextColor(120, 100, 80);
+  doc.text(new Date().toLocaleDateString('pt-BR'), pageW - margin, 26, { align: 'right' });
+  y = 45;
+
+  // ── VAGA E SCORE ────────────────────────────────────────────
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.setTextColor(...dark);
+  doc.text(cargo, margin, y); y += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...gray);
+
+  // Score
+  var scoreClr = scoreColor(r.score);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(32);
+  doc.setTextColor(...scoreClr);
+  doc.text(r.score + '%', margin, y + 10);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...gray);
+  doc.text(r.classificacao, margin + 22, y + 10);
+  y += 18;
+
+  // ── RESUMO ───────────────────────────────────────────────────
+  sectionTitle('Resumo Executivo');
+  text(r.resumo, 10, dark, false, 0);
+  y += 3;
+
+  // ── DISC ─────────────────────────────────────────────────────
+  if (r.disc_analise && r.disc_analise !== 'Não informado') {
+    sectionTitle('Perfil DISC');
+    text(r.disc_analise, 10, dark, false, 0);
+    y += 3;
+  }
+
+  // ── CRITÉRIOS ────────────────────────────────────────────────
+  sectionTitle('Análise por Critério');
+  (r.criterios||[]).forEach(function(c) {
+    checkPage(12);
+    var clr = nivelColor(c.nivel);
+    badge(c.nivel, margin, y, clr);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...dark);
+    doc.text(c.nome, margin + doc.getTextWidth(c.nivel) + 10, y);
+    y += 5;
+    text(c.evidencia, 9, gray, false, 3);
+    y += 1;
+  });
+  y += 2;
+
+  // ── REQUISITOS ───────────────────────────────────────────────
+  sectionTitle('Requisitos Obrigatórios');
+  (r.requisitos||[]).forEach(function(req) {
+    checkPage(12);
+    var clr = atendeColor(req.atende);
+    badge(req.atende, margin, y, clr);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...dark);
+    doc.text(req.nome, margin + doc.getTextWidth(req.atende) + 10, y);
+    y += 5;
+    text(req.evidencia, 9, gray, false, 3);
+    y += 1;
+  });
+  y += 2;
+
+  // ── PONTOS FORTES ────────────────────────────────────────────
+  sectionTitle('Pontos Fortes');
+  (r.pontos_fortes||[]).forEach(function(p) {
+    checkPage(8);
+    doc.setFillColor(15, 42, 21);
+    doc.circle(margin + 2, y - 1.5, 1.5, 'F');
+    text(p, 9, dark, false, 6);
+  });
+  y += 2;
+
+  // ── PONTOS DE ATENÇÃO ────────────────────────────────────────
+  sectionTitle('Pontos de Atenção');
+  (r.pontos_atencao||[]).forEach(function(p) {
+    checkPage(8);
+    doc.setFillColor(42, 15, 15);
+    doc.circle(margin + 2, y - 1.5, 1.5, 'F');
+    text(p, 9, dark, false, 6);
+  });
+  y += 2;
+
+  // ── PERGUNTAS ────────────────────────────────────────────────
+  sectionTitle('Perguntas de Aprofundamento');
+  (r.perguntas||[]).forEach(function(q, i) {
+    checkPage(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...bronze);
+    doc.text((i+1) + '.', margin, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...dark);
+    var lines = doc.splitTextToSize(q, contentW - 8);
+    doc.text(lines, margin + 6, y);
+    y += lines.length * 5 + 2;
+  });
+  y += 2;
+
+  // ── RECOMENDAÇÃO ─────────────────────────────────────────────
+  sectionTitle('Recomendação Final');
+  var recClr = r.recomendacao==='Avançar para a próxima etapa'?[15,110,86]:r.recomendacao==='Avançar com ressalvas'?[24,95,165]:r.recomendacao==='Manter em banco de talentos'?[133,79,11]:[160,64,64];
+  checkPage(20);
+  doc.setFillColor(...recClr);
+  doc.roundedRect(margin, y, contentW, 10, 2, 2, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(255, 255, 255);
+  doc.text(r.recomendacao, pageW/2, y + 6.5, { align: 'center' });
+  y += 15;
+  text(r.justificativa, 10, gray, false, 0);
+  y += 4;
+  doc.setFontSize(8);
+  doc.setTextColor(...gray);
+  text('Cálculo: ' + r.calculo, 8, gray, false, 0);
+
+  // ── RODAPÉ ───────────────────────────────────────────────────
+  var totalPages = doc.internal.getNumberOfPages();
+  for (var i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFillColor(26, 26, 26);
+    doc.rect(0, 287, 210, 10, 'F');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...bronze);
+    doc.text('NEUR LEDER — Sistema de Recrutamento', margin, 293);
+    doc.setTextColor(100, 80, 60);
+    doc.text('Página ' + i + ' de ' + totalPages, pageW - margin, 293, { align: 'right' });
+  }
+
+  doc.save('analise-candidato-' + cargo.replace(/[^a-z0-9]/gi, '-').toLowerCase() + '.pdf');
+}
+
+function novaAnalise() {
+  document.getElementById('a-resultado').style.display = 'none';
+  document.getElementById('curriculo').value = '';
+}
+function init() { loadVagas(); renderVagas(); populateSelect(); }
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
